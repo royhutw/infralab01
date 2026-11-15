@@ -1,0 +1,246 @@
+version 8.10.0.0-8.10.0
+virtual-controller-country TW
+virtual-controller-key f5319b7b01c979fff1e7f7a01e26ea2651e09631e289204908
+name C2:33:04
+terminal-access
+ntp-server time.stdtime.gov.tw
+clock timezone Taipei 08 00
+rf-band all
+
+allow-new-aps
+
+allowed-ap 9c:8c:d8:12:34:56
+
+
+
+arm
+wide-bands 5ghz
+80mhz-support
+min-tx-power 9
+max-tx-power 127
+band-steering-mode prefer-higher-band
+air-time-fairness-mode default-access
+channel-quality-aware-arm-disable
+client-aware
+scanning
+
+rf dot11g-radio-profile
+max-distance 0
+max-tx-power 9
+min-tx-power 6
+disable-arm-wids-functions off
+free-channel-index 40
+
+rf dot11a-radio-profile
+max-distance 0
+max-tx-power 18
+min-tx-power 12
+disable-arm-wids-functions off
+
+
+syslog-level warn ap-debug
+syslog-level warn network
+syslog-level warn security
+syslog-level warn system
+syslog-level warn user
+syslog-level warn user-debug
+syslog-level warn wireless
+
+
+
+extended-ssid
+web-server
+ssl-protocol tlsv1_2
+
+
+
+vlan-name WiFiAPMgmt
+vlan-name Printer
+vlan-name IoT
+vlan-name IPPhone
+vlan-name Registration
+vlan-name Machine
+vlan-name IT
+vlan-name GADept
+vlan-name MCDept
+vlan-name LADept
+vlan-name NTDept
+vlan-name NPDept
+vlan-name PIDept
+vlan-name CFDept
+vlan-name GuestVLAN
+vlan-name Critical
+vlan-name NATIVE_NULL
+vlan WiFiAPMgmt 34
+vlan Printer 35
+vlan IoT 37
+vlan IPPhone 38
+vlan Registration 40
+vlan Machine 50
+vlan IT 60
+vlan GADept 70
+vlan MCDept 71
+vlan LADept 72
+vlan NTDept 73
+vlan NPDept 74
+vlan PIDept 75
+vlan CFDept 80
+vlan GuestVLAN 90
+vlan Critical 98
+vlan NATIVE_NULL 999
+
+
+
+
+
+
+
+
+
+
+
+
+
+hash-mgmt-password
+hash-mgmt-user admin password hash 538af0ee029d5540a1de16a760f2b025530db77df5dea72037d13c02b24bb0512cde44c2cd
+
+
+wlan access-rule CORP-HQ
+index 0
+rule any any match any any any permit
+
+wlan access-rule default_wired_port_profile
+index 1
+rule any any match any any any permit
+
+wlan access-rule wired-SetMeUp
+index 2
+rule masterip 0.0.0.0 match tcp 80 80 permit
+rule masterip 0.0.0.0 match tcp 4343 4343 permit
+rule any any match udp 67 68 permit
+rule any any match udp 53 53 permit
+
+wlan access-rule CORP-Guest
+index 3
+rule any any match any any any permit
+
+wlan ssid-profile CORP-HQ
+enable
+index 0
+type employee
+essid CORP-HQ
+opmode wpa2-aes
+max-authentication-failures 0
+vlan 98
+auth-server radius3
+auth-survivability
+rf-band all
+captive-portal disable
+dtim-period 1
+broadcast-filter arp
+radius-reauth-interval 1440
+dmo-channel-utilization-threshold 90
+local-probe-req-thresh 0
+max-clients-threshold 64
+
+wlan ssid-profile CORP-Guest
+enable
+index 1
+type guest
+essid CORP-Guest
+opmode enhanced-open
+max-authentication-failures 0
+vlan 90
+rf-band all
+captive-portal disable
+dtim-period 1
+broadcast-filter arp
+dmo-channel-utilization-threshold 90
+local-probe-req-thresh 0
+max-clients-threshold 64
+
+auth-survivability cache-time-out 24
+
+
+
+
+
+
+wlan auth-server radius3
+ip 192.168.10.15
+port 1812
+acctport 1813
+key 23aead9aa7ff1c4738d09dabc73a03c098ad65e02eb348af
+
+wlan external-captive-portal
+server localhost
+port 80
+url "/"
+auth-text "Authenticated"
+auto-whitelist-disable
+https
+
+
+blacklist-time 3600
+auth-failure-blacklist-time 3600
+
+
+ids
+wireless-containment none
+
+
+
+wired-port-profile wired-SetMeUp
+switchport-mode access
+allowed-vlan all
+native-vlan guest
+no shutdown
+access-rule-name wired-SetMeUp
+speed auto
+duplex auto
+no poe
+type guest
+captive-portal disable
+no dot1x
+
+wired-port-profile default_wired_port_profile
+switchport-mode trunk
+allowed-vlan all
+native-vlan 1
+shutdown
+access-rule-name default_wired_port_profile
+speed auto
+duplex full
+no poe
+type employee
+captive-portal disable
+no dot1x
+
+
+enet0-port-profile default_wired_port_profile
+
+uplink
+preemption
+enforce none
+failover-internet-pkt-lost-cnt 10
+failover-internet-pkt-send-freq 30
+failover-vpn-timeout 180
+
+
+
+airgroup
+disable
+
+airgroupservice airplay
+disable
+
+airgroupservice airprint
+disable
+
+
+
+
+
+
+cluster-security
+allow-low-assurance-devices

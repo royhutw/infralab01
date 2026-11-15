@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-#  02_setup-freeradius.sh (v7.1 終極實戰驗收版・支援 EAP-TEAP / EAP-TLS / MAB / VoIP OUI)
+#  02_setup-freeradius.sh (v7.2 終極實戰版・支援有線 Switch + 無線 AP + VoIP OUI)
 #  適用系統：Debian 13 (Trixie) / FreeRADIUS 3.2.7
 #  前置條件：
 #    1. 同目錄下需存在 config.env
@@ -18,16 +18,20 @@ if [ ! -f "${CONFIG_FILE}" ]; then
 fi
 source "${CONFIG_FILE}"
 
+AP_SUBNET="${AP_SUBNET:-192.168.34.0/24}"
+AP_SECRET="${AP_SECRET:-${SW_SECRET}}"
+AP_SHORTNAME="${AP_SHORTNAME:-AP-HQ-WiFi}"
 VOICE_VLAN="${VOICE_VLAN:-38}"
 VOIP_OUI_REGEX="${VOIP_OUI_REGEX:-^(0c383e|0001e3|00036b|001243|00096e|00040d|001b4f|000fe2|0060b9|00d01e|00e075|0004f2|0011a6|00e0bb|000b82|001565)}"
 # ──────────────────────────────────────────────────────────────────────────────
 
 echo "=============================================================================="
-echo " 開始執行 FreeRADIUS 802.1X (EAP-TEAP / EAP-TLS / MAB / VoIP) 自動化部署 (v7.1)"
+echo " 開始執行 FreeRADIUS 802.1X (Switch / WiFi AP / VoIP) 自動化部署 (v7.2)"
 echo " 主機 FQDN  : ${HOSTNAME_FQDN}"
 echo " 目標 AD DC : ${LDAP_SERVER}"
 echo " 目標群組 OU: ${HQ_GROUP_OU}"
-echo " 交換器網段 : ${SW_SUBNET}"
+echo " 交換器網段 : ${SW_SUBNET} (${SW_SHORTNAME})"
+echo " 無線AP網段 : ${AP_SUBNET} (${AP_SHORTNAME})"
 echo " 語音 VLAN  : ${VOICE_VLAN} (OUI Match: ${VOIP_OUI_REGEX})"
 echo "=============================================================================="
 
@@ -134,10 +138,10 @@ systemctl enable --now freerad-kinit.timer
 echo "    [OK] Kerberos Ticket 自動維護服務已啟動。"
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  [步驟 4/7] 設定 RADIUS Clients (Cisco C2960X 交換器網段)
+#  [步驟 4/7] 設定 RADIUS Clients (Cisco C2960X 交換器與 Aruba IAP-305 網段)
 # ══════════════════════════════════════════════════════════════════════════════
 echo ""
-echo "==> [4/7] 設定交換器連線授權 (${FR_CONF_DIR}/clients.conf)..."
+echo "==> [4/7] 設定交換器與無線 AP 連線授權 (${FR_CONF_DIR}/clients.conf)..."
 [ ! -f "${FR_CONF_DIR}/clients.conf.bak" ] && cp -a "${FR_CONF_DIR}/clients.conf" "${FR_CONF_DIR}/clients.conf.bak"
 
 cat << EOF > "${FR_CONF_DIR}/clients.conf"
@@ -153,6 +157,14 @@ client ${SW_SHORTNAME} {
     secret = "${SW_SECRET}"
     shortname = ${SW_SHORTNAME}
     nas_type = cisco
+    require_message_authenticator = auto
+}
+
+client ${AP_SHORTNAME} {
+    ipaddr = ${AP_SUBNET}
+    secret = "${AP_SECRET}"
+    shortname = ${AP_SHORTNAME}
+    nas_type = other
     require_message_authenticator = auto
 }
 EOF
@@ -610,7 +622,9 @@ systemctl restart freeradius
 systemctl status freeradius --no-pager
 
 echo "=============================================================================="
-echo " [SUCCESS] FreeRADIUS 802.1X 動態 VLAN 伺服器部署完成 (v7.1)！"
+echo " [SUCCESS] FreeRADIUS 802.1X 動態 VLAN 伺服器部署完成 (v7.2)！"
+echo "   - 有線交換器網段       : ${SW_SUBNET} (${SW_SHORTNAME})"
+echo "   - 無線 AP 網段         : ${AP_SUBNET} (${AP_SHORTNAME})"
 echo "   - 語音設備 OUI 自動放行 : VLAN ${VOICE_VLAN} (Cisco-AVPair = device-traffic-class=voice)"
 echo "   - 未知訪客設備自動放行 : Guest VLAN ${GUEST_VLAN}"
 echo "=============================================================================="
