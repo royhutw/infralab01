@@ -18,12 +18,12 @@ flowchart TB
     subgraph MyOrg[MyOrg]
         direction TB
 
-        %% 核心網路骨幹
+        %% Trunk
         Firewall[Firewall]:::network
         CoreSwitch[Core Switch]:::network
         EdgeSwitch[Edge Switch]:::network
 
-        %% Core Switch 下游:管理層 + 伺服器層
+        %% Core Switch
         subgraph AdminAccessLayer[PAW & Bastion]
             direction LR
             subgraph PAWGroup[PAW]
@@ -48,7 +48,7 @@ flowchart TB
             end
         end
 
-        %% Edge Switch 下游:終端設備
+        %% Edge Switch
         subgraph ClientLayer[Clients]
             direction TB
             subgraph MABClients[MAB]
@@ -67,29 +67,29 @@ flowchart TB
             end
             subgraph SpecialClients[Guest & Fail-secure]
                 direction LR
-                Guest["Guests<br/>(VLAN Guest)"]:::captiveportal
+                GuestVLAN["Guests<br/>(VLAN GuestVLAN)"]:::captiveportal
                 Critical["Critical Fail-secure<br/>(VLAN Critical)"]:::failsecure
             end
             MABClients ~~~ dot1xClients
             dot1xClients ~~~ SpecialClients
         end
 
-        %% 主幹:Firewall → Core → Edge
+        %% Firewall → Core → Edge
         Firewall ---|"Trunk"| CoreSwitch
         CoreSwitch ---|"Trunk"| EdgeSwitch
 
-        %% Core Switch 連接管理層與伺服器層(以群組為單位連線)
+        %% Core Switch 
         CoreSwitch --- AdminAccessLayer
         CoreSwitch --- ServerLayer
 
-        %% Edge Switch 連接所有終端
+        %% Edge Switch
         EdgeSwitch --- ClientLayer
     end
 
     Internet --- Cloud
     Internet --- Firewall
 
-    %% 樣式定義
+    %% Stylus
     classDef internet fill:#E0F2FE,stroke:#0284C7,stroke-width:2px,color:#0F172A
     classDef cloudItem fill:#F0F9FF,stroke:#38BDF8,stroke-width:1.5px,color:#0F172A
     classDef network fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#0F172A
