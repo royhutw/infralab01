@@ -1,4 +1,6 @@
-﻿@echo off
+﻿
+chcp 65001 >nul
+@echo off
 :: ============================================================
 ::  02_sign_intermediate.bat
 ::  使用 Root CA 簽發 Intermediate CA 憑證
