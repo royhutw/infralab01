@@ -76,13 +76,23 @@ echo [INFO] 私鑰已設為唯讀保護。
 echo.
 echo [5/6] 自簽 Root CA 憑證（有效期 %CA_DAYS% 天 / 25 年）...
 echo.
+
+:: 動態組裝 DN 字串，自動略過 ca-env.bat 中未填寫的空值欄位
+set "DN_SUBJ="
+if defined CA_COUNTRY  set "DN_SUBJ=%DN_SUBJ%/C=%CA_COUNTRY%"
+if defined CA_STATE    set "DN_SUBJ=%DN_SUBJ%/ST=%CA_STATE%"
+if defined CA_LOCALITY set "DN_SUBJ=%DN_SUBJ%/L=%CA_LOCALITY%"
+if defined CA_ORG      set "DN_SUBJ=%DN_SUBJ%/O=%CA_ORG%"
+if defined CA_OU       set "DN_SUBJ=%DN_SUBJ%/OU=%CA_OU%"
+if defined CA_CN       set "DN_SUBJ=%DN_SUBJ%/CN=%CA_CN%"
+
 "%OPENSSL%" req -config "%CONFIG%" ^
     -new -x509 ^
     -key    "%CA_DIR%\private\rootCA.key" ^
     -out    "%CA_DIR%\rootCA.crt" ^
     -days   %CA_DAYS% ^
     -extensions v3_root_ca ^
-    -subj   "/C=%CA_COUNTRY%/ST=%CA_STATE%/L=%CA_LOCALITY%/O=%CA_ORG%/OU=%CA_OU%/CN=%CA_CN%"
+    -subj   "%DN_SUBJ%"
 
 if errorlevel 1 (
     echo [ERROR] Root CA 憑證產生失敗！

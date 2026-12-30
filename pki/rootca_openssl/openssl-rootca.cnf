@@ -81,16 +81,16 @@ countryName_min                 = 2
 countryName_max                 = 2
 
 stateOrProvinceName             = State or Province Name
-stateOrProvinceName_default     = $ENV::CA_STATE
+#stateOrProvinceName_default     = $ENV::CA_STATE
 
 localityName                    = Locality Name
-localityName_default            = $ENV::CA_LOCALITY
+#localityName_default            = $ENV::CA_LOCALITY
 
 organizationName                = Organization Name
 organizationName_default        = $ENV::CA_ORG
 
 organizationalUnitName          = Organizational Unit Name
-organizationalUnitName_default  = $ENV::CA_OU
+#organizationalUnitName_default  = $ENV::CA_OU
 
 commonName                      = Common Name
 commonName_default              = $ENV::CA_CN
